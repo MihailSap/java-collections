@@ -25,57 +25,89 @@ public class WarAndPeace
     /**
      * <ol>
      *     <li>
-     *         Для решения этой задачи я использовал две структуры данных - HashMap и ArrayList
-     *         <p>HashMap позволяет эффективно получать и хранить информацию о том, сколько раз в тексте появлялось каждое слово.
-     *         В качестве ключей я сохранял сами слова, а в качестве значений - их количество появлений в тексте
-     *         <p>ArrayList с помощью метода sort() позволяет отсортировать слова по их количеству появлений в тексте.
-     *         В него я кладу ключи из HashMap, то есть сами слова. А сортирую по значениям, которые я получаю из HashMap
+     *          Для решения данной задачи я использовал LinkedHashMap и две PriorityQueue
+     *          <p><b>LinkedHashMap</b> позволяет эффективно получать и хранить информацию о том, сколько раз в тексте появлялось каждое слово.
+     *          Также, эта структура данных хранит элементы в порядке добавления и обеспечивает более быструю итерацию по сравнению с HashMap.
+     *          Это важно для данной задачи. В качестве ключей я сохранял сами слова, а в качестве значений - их количество появлений в тексте.
+     *          <p><b>PriorityQueue</b> позволяет эффективно удалять наименьший или наибольший элемент.
+     *          В задаче я использовал две PriorityQueue: pqMin для хранения редко встречающихся слов
+     *          и pqMax для хранения часто встречающихся слов с их счётчиками.
+     *          Также, я добавлял в обе PriorityQueue не более 10 элементов, чтобы обеспечить наименьшую сложность.
+     *          <p><b>LinkedList</b> я использую для восстановления порядка в PriorityQueue. Это позволяет в дальнейшем вывести корректный ответ
+     *          Эта структура данных обеспечивает более быстрое добавление элемента в начало списка (O(1)) по сравнению с ArrayList (O(n)),
+     *          что важно для моего решения, хоть и работаю я с небольшим объёмом данных для вывода
      *      </li>
      *      <li>
-     *          <p><b>Сложность алгоритма по времени:</b> O(m * log(m) + n), где m - количество уникальных слов,
-     *          а n - общее количество полученных слов
-     *          <p><b>Сложность алгоритма по памяти:</b> O(2 * m), где m - количество уникальных слов
+     *          <p><b>Сложность алгоритма по времени:</b> O(n), где n - общее количество полученных слов
+     *          <p><b>Сложность алгоритма по памяти:</b> O(m), где m - количество уникальных слов
      *      </li>
      *      <li>
-     *          Перебор всех слов, добавление и обновление их счётчиков в HashMap имеет временную сложность O(n),
-     *          где n - количество всех слов, полученных во время чтения файла
-     *          Добавление ключей HashMap, то есть неповторяющихся слов, в ArrayList имеет сложность O(m),
-     *          где m - количество уникальных слов
-     *          Сортировка неповторяющихся слов в ArrayList с помощью метода sort() имеет сложность O(m * log(m))
-     *          в обычном случае, поскольку в этом методе используется Merge sort или Tim sort в зависимости от ситуации.
-     *          Получение элемента HashMap по ключу и элемента ArrayList по индексу имеет сложность O(1).
-     *          Соответственно, получение десяти таких элементов будет иметь сложность O(10)
-     *          В итоге, временная сложность составляет O(m * log(m) + n)
-     *          <p> Добавление уникальных слов в HashMap с количествами их появлений в тексте
-     *          имеет сложность по памяти O(m), где m - количество неповторяющихся слов
-     *          Добавление тех же слов в ArrayList имеет такую же сложность по памяти: O(m)
-     *          В итоге, сложность алгоритма по памяти составляет O(2 * m)
+     *          Перебор всех слов, добавление и обновление их счётчиков в LinkedHashMap имеет временную сложность O(n),
+     *          где n - количество всех слов, полученных во время чтения файла.
+     *          Перебор всех уникальных слов имеет временную сложность O(m), где m - количество уникальных слов.
+     *          Добавление элемента в PriorityQueue имеет временную сложность O(log k), где k - количество элементов в этой коллекции
+     *          В моём случае, k = 10, так как я добавляю в PriorityQueue не более 10 элементов (именно столько мне надо вывести в каждом случае).
+     *          Получается, что временная сложность добавления элементов в PriorityQueue константная
+     *          Перебор всех 10 элементов PriorityQueue, их удаление и помещение в список тоже имеет константную временную сложность.
+     *          В итоге, сложность по времени составляет O(n)
+     *          <p>Добавление уникальных слов и их счётчиков в LinkedHashMap имеет сложность по памяти O(m),
+     *          где m - количество уникальных элементов.
+     *          Добавление элементов в PriorityQueue имеет константную сложность, так как я добавляю не более 10 элементов
+     *          Добавление элементов в список для корректного вывода тоже имеет константную сложность по памяти,
+     *          так как вывести нужно только 10 слов (в обоих случаях)
+     *          В итоге, сложность по памяти составляет O(m)
      *      </li>
      * </ol>
      */
     public static void main(String[] args) {
-        var wordsLimit = 10;
+        Map<String, Integer> map = new LinkedHashMap<>();
         new WordParser(WAR_AND_PEACE_FILE_PATH)
-                .forEachWord(word ->
-                    map.put(word, map.getOrDefault(word, 0) + 1)
-                );
-        keys = new ArrayList<>(map.keySet());
-        keys.sort(Comparator.comparingInt(map::get));
+                .forEachWord(word -> {
+                    map.merge(word, 1, Integer::sum);
+                });
+        final int pqCapacity = 10;
+        PriorityQueue<Map.Entry<String, Integer>> pqMax = new PriorityQueue<>(
+                pqCapacity, (a, b) -> a.getValue().compareTo(b.getValue()));
+        PriorityQueue<Map.Entry<String, Integer>> pqMin = new PriorityQueue<>(
+                pqCapacity, (a, b) -> b.getValue().compareTo(a.getValue()));
+        for (var entry : map.entrySet()) {
+            if(pqMax.size() < pqCapacity){
+                pqMax.add(entry);
+            }
+            if(pqMin.size() < pqCapacity){
+                pqMin.add(entry);
+            }
 
-        System.out.println("TOP 10 наиболее используемых слов:");
-        for(int i = keys.size() - 1; i >= keys.size() - wordsLimit; i--){
-            printWordData(i);
+            int entryValue = entry.getValue();
+            if(pqMax.size() >= pqCapacity && pqMax.peek().getValue() < entryValue){
+                pqMax.poll();
+                pqMax.add(entry);
+            }
+            if(pqMin.size() >= pqCapacity && pqMin.peek().getValue() > entryValue){
+                pqMin.poll();
+                pqMin.add(entry);
+            }
         }
-
-        System.out.println("\nLAST 10 наименее используемых:");
-        for(int i = 0; i < wordsLimit; i++){
-            printWordData(i);
-        }
+        List<Map.Entry<String, Integer>> list = getSortedList(pqMax);
+        List<Map.Entry<String, Integer>> list2 = getSortedList(pqMin);
+        printWordData(list, "TOP 10 наиболее используемых слов:");
+        printWordData(list2, "LAST 10 наименее используемых:");
     }
 
-    public static void printWordData(int i){
-        var word = keys.get(i);
-        var count = map.get(word);
-        System.out.printf("%s - %d раз(а)\n", word, count);
+    private static List<Map.Entry<String, Integer>> getSortedList(PriorityQueue<Map.Entry<String, Integer>> pq){
+        List<Map.Entry<String, Integer>> result = new LinkedList<>();
+        for(int i = 0; i < 10; i++){
+            Map.Entry<String, Integer> currEntry = pq.poll();
+            result.addFirst(currEntry);
+        }
+        return result;
+    }
+
+    private static void printWordData(List<Map.Entry<String, Integer>> list, String title){
+        System.out.println(title);
+        for(int i = 0; i < 10; i++){
+            Map.Entry<String, Integer> currEntry = list.get(i);
+            System.out.printf("%s - %d раз(а)\n", currEntry.getKey(), currEntry.getValue());
+        }
     }
 }
