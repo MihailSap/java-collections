@@ -15,9 +15,6 @@ import java.util.*;
  */
 public class WarAndPeace
 {
-    private static final Map<String, Integer> map = new HashMap<>();
-
-    private static List<String> keys;
 
     private static final Path WAR_AND_PEACE_FILE_PATH = Path.of("src/main/resources",
             "Лев_Толстой_Война_и_мир_Том_1,_2,_3,_4_(UTF-8).txt");
